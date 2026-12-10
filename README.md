@@ -2,13 +2,15 @@
 Scripts that make live easier
 
 ## Content
+- 2ndfactor
+  Create string for 2fa with token in password store and oathtool
 - create-chroot
   Creates a chroot environment by default Debian/sid (e.g. for building Debian
   packages).
 - delete-chroot
   Gets rid of the chroot environment without deleting mounted files, devices etc.
 - gen-password
-  Create secure password wirh half-way reasonable special characters
+  Create secure password with half-way reasonable special characters
 - get-real-user
   Just a test for chroot calls.
 - compare-kernel
