@@ -18,3 +18,5 @@ Scripts that make live easier
   Tested for Debian and RedHat.
 - soundcheck
   Speak into a microphone and listen via headphones/loudspeakers
+- wecker.pl
+  Tk based alerts, usually used with cronjobs
