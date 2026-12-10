@@ -1,0 +1,93 @@
+#!/bin/bash
+
+set -euo pipefail
+
+##########################################################
+# Print code of authenticator app for 2factor auth
+# by means of oathtool and token stored in password safe
+# Usage:
+#   - install pass and oathtool
+#     e.g. "apt install pass oathtool"
+#   - enable 2factor auth in your webapp
+#   - copy the token (usually a long multicharacter string) into your password safe
+#     e.g. "pass insert tokens/nextcloud
+#   - run the script:
+#     a) token in standard path (tokens):
+#        $0 <tokenname>, e.g. $0 nextcloud
+#     b) token in path different from "tokens"
+#        $0 -p <path> <tokenname>, e.g.
+#        $0 -p mysecrets nexctloud
+#     (in case token is saved under "mysecrets/nextcloud")
+##########################################################
+
+Parameters() {
+	GETOPT_LONGOPTIONS="path:"
+	GETOPT_OPTIONS="p:"
+	PARAMETERS=$(getopt --longoptions "${GETOPT_LONGOPTIONS}" --name="${COMMAND}" --options "${GETOPT_OPTIONS}" --shell sh -- "${@}")
+
+	if [ "${?}" != "0" ]
+	then
+		echo "'${COMMAND}': getopt exit" >&2
+		exit 1
+	fi
+
+	eval set -- "${PARAMETERS}"
+
+	while true
+	do
+		case "${1}" in
+			-p|--path)
+				TOKENPATH=$2
+				shift 2
+			;;
+			--)
+				shift 1
+				break
+			;;
+
+			*)
+				echo "'${COMMAND}': getopt error" >&2
+				exit 1
+			;;
+		esac
+	done
+}
+
+######################### Main ############################
+
+COMMAND="$0"
+TOKENPATH=""
+PASS=$(command -v pass)
+OATHTOOL=$(command -v oathtool)
+
+if [ -z "$PASS" ]
+then
+	echo "pass not installed, exiting"
+	exit 3
+elif [ -z "$OATHTOOL" ]
+then
+	echo "oathtool not installed, exiting"
+	exit 3
+fi
+
+TOKEN=$(echo "$@" | awk '{ print $NF }')
+
+if [ $# -gt 1 ]
+then
+	MYPARAMS="${@:1:$#-1}"
+	Parameters "${MYPARAMS[@]}"
+fi
+
+if [ -z "$TOKEN" ]
+then
+	echo "Usage: $0 <-p path> <token> (execute 'pass' if in doubt)"
+	exit 3
+fi
+
+if [ -z "$TOKENPATH" ]
+then
+	TOKENPATH="tokens"
+fi
+
+AUTHTOKEN=$(pass ${TOKENPATH}/${TOKEN} | head -n 1)
+oathtool -b --totp "$AUTHTOKEN"
