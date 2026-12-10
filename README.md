@@ -7,8 +7,12 @@ Scripts that make live easier
   packages).
 - delete-chroot
   Gets rid of the chroot environment without deleting mounted files, devices etc.
+- gen-password
+  Create secure password wirh half-way reasonable special characters
 - get-real-user
   Just a test for chroot calls.
 - compare-kernel
   Is my kernel up-to-date or do I  have to reboot? Might also work as monitoring plugin.
   Tested for Debian and RedHat.
+- soundcheck
+  Speak into a microphone and listen via headphones/loudspeakers
